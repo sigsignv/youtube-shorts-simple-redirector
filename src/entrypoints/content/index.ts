@@ -14,14 +14,13 @@ export default defineContentScript({
   main(ctx) {
     redirectIfShorts({ trigger: "document_start", url: location.href });
 
-    const events = ["yt-navigate-start", "yt-navigate-finish"];
-    for (const event of events) {
-      ctx.addEventListener(document, event, () => {
-        if (ctx.isValid) {
-          redirectIfShorts({ trigger: event, url: location.href });
-        }
-      });
-    }
+    const handler = (event: NavigateEvent) => {
+      if (ctx.isValid) {
+        const { url } = event.destination;
+        redirectIfShorts({ trigger: "navigate event", url });
+      }
+    };
+    navigation.addEventListener("navigate", handler, { signal: ctx.signal });
   },
 });
 
